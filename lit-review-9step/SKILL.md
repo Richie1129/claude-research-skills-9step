@@ -2,7 +2,7 @@
 name: lit-review-9step
 description: "Nine-prompt AI literature analysis for a folder of papers: intake map, contradiction finder, citation chain, gap scanner, methodology audit, assumption killer, knowledge map, master synthesis, and the 'so what' test, then export the report as Markdown, HTML, DOCX or PPTX. Use when the user has a set of papers (PDF/DOCX/TXT) and wants a field map, literature review draft, research gaps, or wants to run the nine steps. Triggers on: nine steps, 9 prompts, literature analysis, map the field, research gaps, assumption killer, so what test, 九步驟, 九個提示, 文獻分析, 文獻探討, 文獻地景, 研究缺口, 假設殺手, 知識地圖, 主文獻綜合, 所以呢測試, 把論文變成研究報告"
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   last_updated: "2026-12-11"
   status: active
   source: "數位時代〈Claude變身「史丹佛博士生」助理：研究生如何用9個提示，把40多篇論文變成研究報告？〉（李先泰，2026-03-12），提示原作者 Jainam Parmar"
@@ -111,6 +111,8 @@ python3 "EXPORT_DIR/scripts/render_report.py" <WS> --format docx      # 或 md /
 ```
 
 輸出在 `WS/exports/`。報告會自動附上三個附錄：人工檢核清單、AI 使用揭露、文獻清單。完成後告訴使用者檔案路徑、`review-checklist.md` 裡有幾項待確認，以及 DOCX 的目錄要在 Word 中「更新功能變數」才會出現頁碼。
+
+**報告外觀**是固定的，四種格式一致：米白底、近黑文字、陶土色重點、留白多的編輯版面，字型 **Noto Serif TC**，設定在 `EXPORT_DIR/theme/theme.json`（細節見 lit-review-export 的 SKILL.md）。HTML 會從 Google Fonts 載入字型；DOCX／PPTX 只指定字型、不內嵌，所以第一次輸出 DOCX 或 PPTX 時提醒使用者一次：電腦沒裝 Noto Serif TC 的話，到 Google Fonts 下載安裝後再開檔，字型才會一致。
 
 ## 原則
 

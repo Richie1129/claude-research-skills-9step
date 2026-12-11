@@ -1,6 +1,6 @@
 # 九步驟 AI 文獻分析 — Claude Code Plugin
 
-[![Version](https://img.shields.io/badge/version-v0.1.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v0.2.0-D97757)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 [English](README.md) | 繁體中文
@@ -144,6 +144,22 @@ ln -s ~/claude-research-skills-9step/lit-review-export .claude/skills/lit-review
 | **DOCX** | 封面、目錄（在 Word 中「更新功能變數」）、標題樣式、表格 | 交給指導教授、接著寫文獻探討 |
 | **PPTX** | 16:9，每步一個章節頁，表格自動分頁，完整內容在備忘稿 | meeting 報告 |
 
+### 報告外觀
+
+四種格式用同一套外觀（[`lit-review-export/theme/theme.json`](lit-review-export/theme/theme.json)）：
+
+- **配色**：米白底 `#FAF9F5`、近黑文字 `#141413`、陶土色重點 `#D97757`（小字用較深的 `#B5532E`，維持可讀對比）、暖灰表頭與分隔線。
+- **字型**：**Noto Serif TC**（思源宋體，SIL Open Font License），中英文都用它。
+- **版面**：留白多、標題前有一小段陶土色線，像期刊編輯版面；只取這種風格，不含任何公司名稱或標誌。
+
+| 格式 | 字型怎麼來 |
+|---|---|
+| HTML | 自動從 Google Fonts 載入；離線時退回 Source Han Serif TC → Songti TC → PMingLiU → serif |
+| DOCX／PPTX | 檔案指定 Noto Serif TC，但**不內嵌字型**。請先安裝：到 [Google Fonts 的 Noto Serif TC 頁面](https://fonts.google.com/noto/specimen/Noto+Serif+TC) 下載，Windows 右鍵「為所有使用者安裝」，macOS 用「字體簿」安裝。沒裝時 Word／PowerPoint 會用別的字型代替，內容不受影響 |
+| Markdown | 開頭的前置資料寫 `mainfont: Noto Serif TC`，用 pandoc 轉 PDF／DOCX 時沿用 |
+
+想換配色或字型：複製 `theme.json` 修改，輸出時加 `--theme 你的主題.json`。
+
 三種報告都附三個附錄：**人工檢核清單**、**AI 使用揭露**（工具、模型、日期、範圍、限制）、**文獻清單**。
 
 想改內容時，直接編輯 `_litreview/steps/` 的 Markdown，再跑 `/lr9-export`，不需要重跑分析。
@@ -164,7 +180,7 @@ python3 tests/smoke_test.py      # 不需要網路，也不需要 Claude
 claude plugin validate .         # 檢查 plugin 與 marketplace 清單
 ```
 
-煙霧測試會：用測試論文跑 `prepare_corpus.py`（代號、頁碼標記、DOCX／TXT 抽取、重跑保留代號）；用範例工作區輸出四種格式，檢查 HTML 標籤配對、DOCX 與 PPTX 能被 python-docx／python-pptx 開啟並有九個步驟，系統有 LibreOffice 時再把 DOCX、PPTX 轉成 PDF，確認 Office 類軟體能開。
+煙霧測試會：用測試論文跑 `prepare_corpus.py`（代號、頁碼標記、DOCX／TXT 抽取、重跑保留代號）；用範例工作區輸出四種格式，檢查 HTML 標籤配對、DOCX 與 PPTX 能被 python-docx／python-pptx 開啟並有九個步驟，檢查四種格式都套用了主題（Noto Serif TC 字型、米白底、深色文字、陶土色重點，且沒有公司名稱或標誌）；系統有 LibreOffice 時再把 DOCX、PPTX 轉成 PDF，確認 Office 類軟體能開。
 
 ## 研究依據與限制
 

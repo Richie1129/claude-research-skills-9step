@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.2.0 — 2026-12-11
+
+- 報告外觀改為暖色編輯風：米白底、近黑文字、陶土色重點、留白多的版面，四種格式共用。
+- 字型改為 Noto Serif TC（HTML 從 Google Fonts 載入；DOCX／PPTX 指定字型，需在本機安裝）。
+- 新增 `lit-review-export/theme/theme.json` 與 `scripts/theme.py`；`render_report.py` 新增 `--theme` 參數。
+- DOCX：移除範本的藍色表格樣式與佈景主題字型，改用暖灰表頭、細分隔線、陶土色標題線與米白頁面底色。
+- PPTX：每張投影片米白底、標題前陶土色短線、章節頁加大號步驟編號、表格套主題色、標題靠左。
+- Markdown：加上前置資料（`mainfont: Noto Serif TC`）。
+- 煙霧測試新增 15 項主題檢查；範例輸出已重新產生。
+
 ## v0.1.0 — 2026-12-11
 
 - 第一版：`lit-review-9step`（九步驟流程）與 `lit-review-export`（輸出）兩個 skill。

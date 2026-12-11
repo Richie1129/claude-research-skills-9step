@@ -130,6 +130,8 @@ def test_render(tmp: Path) -> None:
     check(all(any(t.startswith(f"步驟 {n}｜") for t in titles) for n in range(1, 10)), f"PPTX：九個章節頁（共 {len(titles)} 張）")
     check(any("文獻清單" in t for t in titles), "PPTX：有文獻清單頁")
 
+    test_theme(out)
+
     soffice = shutil.which("soffice") or shutil.which("libreoffice")
     if soffice:
         pdf_dir = tmp / "pdf"
@@ -146,6 +148,46 @@ def test_render(tmp: Path) -> None:
 
     r = run(str(RENDER), str(ws), "--format", "rtf")
     check(r.returncode != 0, "不支援的格式會回報錯誤")
+
+
+def test_theme(out: Path) -> None:
+    """四種格式都套用 theme.json：Noto Serif TC 字型、米白底、深色文字、陶土色重點。"""
+    import zipfile
+
+    theme = json.loads((ROOT / "lit-review-export/theme/theme.json").read_text(encoding="utf-8"))
+    font, c = theme["fonts"]["body"], theme["colors"]
+    check(font == "Noto Serif TC", "主題字型是 Noto Serif TC")
+    brand_words = ["anthropic", "claude.ai/logo"]
+
+    md = (out / "report.md").read_text(encoding="utf-8")
+    check(md.startswith("---\n") and f"mainfont: {font}" in md.split("---")[1], "Markdown：前置資料寫明字型")
+
+    page = (out / "report.html").read_text(encoding="utf-8")
+    check("fonts.googleapis.com/css2?family=Noto+Serif+TC" in page, "HTML：載入 Google Fonts 的 Noto Serif TC")
+    check(f'"{font}"' in page and "serif" in page, "HTML：字型堆疊以 Noto Serif TC 開頭並有 serif 備援")
+    check(all("#" + c[k] in page for k in ("background", "text", "accent")), "HTML：米白底、深色文字、陶土色都在")
+    check("#2457a6" not in page.lower(), "HTML：舊的藍色主題已移除")
+
+    with zipfile.ZipFile(out / "report.docx") as z:
+        doc_xml = z.read("word/document.xml").decode("utf-8")
+        styles = z.read("word/styles.xml").decode("utf-8")
+    check(f'w:eastAsia="{font}"' in styles and f'w:ascii="{font}"' in styles, "DOCX：樣式的中英文字型都是 Noto Serif TC")
+    check("majorHAnsi" not in styles.split('w:styleId="Heading1"')[1].split("</w:style>")[0],
+          "DOCX：標題樣式不再沿用範本的佈景主題字型")
+    check(f'w:color="{c["background"]}"' in doc_xml, "DOCX：頁面底色是米白")
+    check(f'w:fill="{c["surface"]}"' in doc_xml, "DOCX：表頭用暖灰底")
+    check(c["accent"] in styles, "DOCX：標題下方是陶土色線")
+
+    with zipfile.ZipFile(out / "report.pptx") as z:
+        slides = [z.read(n).decode("utf-8") for n in z.namelist() if n.startswith("ppt/slides/slide") and n.endswith(".xml")]
+    all_xml = "".join(slides)
+    check(all(f'typeface="{font}"' in x for x in slides), "PPTX：每張投影片的文字都用 Noto Serif TC")
+    check(all(f'val="{c["background"]}"' in x or f'val="{c["accent_soft"]}"' in x for x in slides), "PPTX：每張投影片都有主題底色")
+    check(f'val="{c["accent"]}"' in all_xml and f'val="{c["text"]}"' in all_xml, "PPTX：陶土色重點與深色文字")
+    check("Calibri" not in all_xml and "Microsoft JhengHei" not in all_xml, "PPTX：沒有殘留舊字型")
+
+    joined = (md + page + doc_xml + all_xml).lower()
+    check(not any(w in joined for w in brand_words), "四種輸出都沒有公司名稱或標誌")
 
 
 def test_manifests() -> None:

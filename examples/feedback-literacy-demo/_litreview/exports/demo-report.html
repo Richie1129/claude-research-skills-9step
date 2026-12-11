@@ -1,25 +1,45 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>回饋素養是個人特質還是可培養的能力？文獻分析：九步驟</title><style>
-:root{--ink:#1f2933;--muted:#616e7c;--accent:#2457a6;--soft:#eef3fb;--line:#d9e2ec}
-*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;color:var(--ink);line-height:1.75;background:#fafbfc}
-.layout{display:grid;grid-template-columns:260px 1fr;max-width:1200px;margin:0 auto}
-nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px;border-right:1px solid var(--line);font-size:14px}
-nav h2{font-size:13px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
-nav ol{padding-left:18px}nav a{color:var(--ink);text-decoration:none}nav a:hover{color:var(--accent)}
-main{padding:40px 56px;max-width:880px}
-header.cover{border-bottom:3px solid var(--accent);padding-bottom:18px;margin-bottom:28px}
-header.cover h1{font-size:30px;margin:0 0 6px}.subtitle{color:var(--muted);margin:0}
-.meta{color:var(--muted);font-size:14px}.note{background:var(--soft);border-left:4px solid var(--accent);padding:10px 14px;margin:12px 0;font-size:14px}
-.note.warn{background:#fff7e6;border-color:#d97706}
-section.step{margin:44px 0}.step-badge{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:2px 12px;font-size:13px;margin-bottom:6px}
-section.step>h2{font-size:24px;margin:4px 0 2px}.purpose{color:var(--muted);margin-top:0}
-h3{font-size:19px;margin-top:28px;border-bottom:1px solid var(--line);padding-bottom:4px}h4{font-size:16px}
-table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}th,td{border:1px solid var(--line);padding:6px 9px;vertical-align:top}th{background:var(--soft);text-align:left}
-blockquote{margin:14px 0;padding:8px 16px;border-left:4px solid var(--line);color:#3e4c59;background:#fff}
-code{background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:.92em}pre{background:#f0f2f5;padding:12px;overflow:auto;border-radius:6px}
-.cite{color:var(--accent);font-size:.88em;white-space:nowrap}.pending{color:#b45309}
-@media (max-width:900px){.layout{display:block}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 18px}}
-@media print{nav{display:none}.layout{display:block}main{max-width:none;padding:0}section.step{page-break-before:always}}
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#FAF9F5"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&amp;display=swap"><title>回饋素養是個人特質還是可培養的能力？文獻分析：九步驟</title><style>
+:root{--bg:#FAF9F5;--surface:#F0EEE6;--line:#E8E6DC;--ink:#141413;--ink2:#3D3D3A;
+--muted:#5E5D59;--subtle:#87867F;--accent:#D97757;--accent-text:#B5532E;--accent-soft:#F5E4DA;
+--warn:#A8611B;--warn-soft:#FBEFD9;--serif:"Noto Serif TC","Source Han Serif TC","Songti TC","PMingLiU","MingLiU","Georgia",serif;--mono:"Consolas",Menlo,monospace}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;font-family:var(--serif);color:var(--ink);background:var(--bg);line-height:1.85;font-size:17px;
+-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.layout{display:grid;grid-template-columns:280px 1fr;max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:48px 24px 32px 28px;border-right:1px solid var(--line);font-size:14.5px;line-height:1.7}
+nav h2{font-size:12px;letter-spacing:.14em;color:var(--subtle);font-weight:600;margin:0 0 14px}
+nav ol,nav ul{padding-left:0;list-style:none;margin:0 0 18px}nav li{margin:6px 0}
+nav ol{counter-reset:s}nav ol li{counter-increment:s}nav ol li::before{content:counter(s,decimal-leading-zero);color:var(--accent);font-size:12px;margin-right:10px;font-variant-numeric:tabular-nums}
+nav a{color:var(--ink2);text-decoration:none}nav a:hover{color:var(--accent-text)}
+main{padding:72px 72px 96px;max-width:860px}
+header.cover{padding-bottom:28px;margin-bottom:36px;border-bottom:1px solid var(--line)}
+header.cover::before{content:"";display:block;width:56px;height:4px;background:var(--accent);border-radius:2px;margin-bottom:28px}
+header.cover h1{font-size:38px;line-height:1.3;font-weight:600;margin:0 0 12px;letter-spacing:.01em}
+.subtitle{color:var(--muted);margin:0;font-size:19px}.meta{color:var(--subtle);font-size:14.5px;margin-top:14px}
+.note{background:var(--surface);border-radius:10px;padding:14px 18px;margin:14px 0;font-size:15px;color:var(--ink2)}
+.note.warn{background:var(--warn-soft);color:var(--warn)}
+section.step{margin:80px 0 0;padding-top:8px}
+.step-badge{display:inline-block;color:var(--accent-text);font-size:13px;letter-spacing:.12em;font-weight:600;margin-bottom:10px}
+.step-badge::before{content:"";display:inline-block;width:22px;height:2px;background:var(--accent);vertical-align:middle;margin-right:10px}
+section.step>h2{font-size:30px;line-height:1.35;font-weight:600;margin:0 0 8px}
+section.step>h2 small{font-size:17px;font-weight:400;color:var(--subtle);margin-left:6px}
+.purpose{color:var(--muted);margin:0 0 26px;font-size:16.5px}
+h3{font-size:21px;font-weight:600;margin:40px 0 12px}h4{font-size:17.5px;font-weight:600;margin:28px 0 8px}h5,h6{font-size:16px}
+p{margin:0 0 16px}ul,ol{padding-left:24px}li{margin:4px 0}li::marker{color:var(--accent)}
+a{color:var(--accent-text);text-decoration-color:var(--accent);text-underline-offset:3px}
+strong{font-weight:700}
+table{border-collapse:collapse;width:100%;margin:22px 0;font-size:14.5px;line-height:1.6}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;vertical-align:top;text-align:left}
+th{background:var(--surface);font-weight:600;border-bottom:2px solid var(--line)}
+blockquote{margin:20px 0;padding:4px 0 4px 20px;border-left:3px solid var(--accent);color:var(--ink2);font-style:italic}
+code{font-family:var(--mono);background:var(--surface);padding:1px 6px;border-radius:4px;font-size:.88em}
+pre{font-family:var(--mono);background:var(--surface);padding:16px;overflow:auto;border-radius:10px;font-size:14px}
+hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+.cite{color:var(--accent-text);font-size:.86em;white-space:nowrap}.pending{color:var(--warn)}
+@media (max-width:900px){.layout{display:block}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:24px 20px}main{padding:40px 22px 64px}header.cover h1{font-size:30px}}
+@media print{html,body{background:#fff}nav{display:none}.layout{display:block}main{max-width:none;padding:0}section.step{page-break-before:always;margin-top:0}}
 </style></head><body><div class="layout"><nav><h2>目錄</h2><ol><li><a href="#step-1">進場協議</a></li><li><a href="#step-2">矛盾偵測器</a></li><li><a href="#step-3">引用鏈追蹤</a></li><li><a href="#step-4">研究缺口掃描器</a></li><li><a href="#step-5">研究方法審核</a></li><li><a href="#step-6">假設殺手</a></li><li><a href="#step-7">知識地圖建構</a></li><li><a href="#step-8">主文獻綜合</a></li><li><a href="#step-9">「所以呢？」測試</a></li></ol><ul><li><a href="#appendix-a">附錄 A：人工檢核清單</a></li><li><a href="#appendix-b">附錄 B：AI 使用揭露</a></li><li><a href="#appendix-c">附錄 C：文獻清單</a></li></ul></nav><main><header class="cover"><h1>回饋素養是個人特質還是可培養的能力？文獻分析：九步驟</h1><p class="subtitle">依九個提示完成的 AI 輔助文獻分析</p><p class="meta">2026-12-11</p></header><p><strong>研究問題</strong>：回饋素養是個人特質還是可以培養的能力？</p><div class="note">分析文獻：5 篇。文中 [P03, p.5] 表示第 P03 篇第 5 頁；代號對照見附錄。</div><section class="step" id="step-1"><span class="step-badge">步驟 1 · 先畫地圖，不要先看細節</span><h2>進場協議<small>（The Intake Protocol）</small></h2><p class="purpose">先畫出這個領域的地景，而不是逐篇摘要</p><h3>論文總覽</h3>
 <table><thead><tr><th>代號</th><th>作者（年份）</th><th>核心主張</th><th>所屬群組</th></tr></thead><tbody><tr><td>P01</td><td>Chen &amp; Lin（2021）</td><td>在台灣大學生的橫斷問卷中，回饋素養與修改品質相關（r = .41），作者據此視之為應入學篩檢的穩定能力</td><td>A</td></tr><tr><td>P02</td><td>Ortiz &amp; Park（2022）</td><td>在一所西班牙大學的 RCT 中，四週工作坊提升量表分數與遷移修改品質，回饋素養可塑</td><td>B</td></tr><tr><td>P03</td><td>Nakamura（2023）</td><td>在單一中學班級的一學年個案中，學生的回饋行為隨教師實務與班級規範改變，回饋素養是共同成就</td><td>C</td></tr><tr><td>P04</td><td>Wang, Huang &amp; Liu（2024）</td><td>在非隨機分派的準實驗中，高回饋素養學生較能拒絕錯誤的 AI 評語；個人量表分數能預測行為</td><td>A（延伸到 AI 回饋）</td></tr><tr><td>P05</td><td>Garcia &amp; Smith（2025）</td><td>18 篇介入研究的後設分析：可提升，但自陳效果（g = 0.48）大於行為效果（g = 0.21）</td><td>B（對測量提出保留）</td></tr></tbody></table>
 <h3>依共享假設分群</h3>

@@ -11,6 +11,8 @@
     references.md        依 P 代號整理的參考文獻清單（APA 7）；沒有的話改用 inventory.json 的檔名清單
     review-checklist.md  人工檢核清單
 報告附錄會自動加上「AI 使用揭露」。
+外觀（米白底、深色文字、陶土色重點、Noto Serif TC 字型）由 ../theme/theme.json 決定，四種格式共用；
+--theme 可指定另一份同格式的 JSON。
 
 缺少的步驟會在報告中標記「尚未完成」，不會中斷輸出（加 --strict 則缺步驟直接報錯）。
 HTML 與 Markdown 只用標準函式庫；DOCX 需要 python-docx，PPTX 需要 python-pptx。
@@ -29,10 +31,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mdlite import Block, inline_html, inline_runs, parse, plain  # noqa: E402
 from steps import STEPS  # noqa: E402
+from theme import css_font_stack, load_theme, rgb  # noqa: E402
 
 FORMATS = ["md", "html", "docx", "pptx"]
-CJK_FONT = "Microsoft JhengHei"
-LATIN_FONT = "Calibri"
+# 外觀（顏色、字型）放在 ../theme/theme.json，四種格式共用；--theme 可換成另一份
+THEME = load_theme()
+
+
+def font(kind: str = "body") -> str:
+    return THEME["fonts"][kind]
 
 
 # ───────────────────────── 讀取工作區 ─────────────────────────
@@ -156,7 +163,11 @@ def corpus_line(doc: dict) -> str:
 # ───────────────────────── Markdown ─────────────────────────
 
 def render_md(doc: dict) -> str:
-    out = [f"# {doc['title']}", ""]
+    f = THEME["fonts"]
+    # 前置資料：pandoc 轉 PDF/DOCX 時會用這裡的字型；一般 Markdown 檢視器會忽略
+    out = ["---", f"lang: {doc['lang']}", f"mainfont: {f['body']}", f"CJKmainfont: {f['body']}",
+           f"monofont: {f['mono']}", f"theme: {THEME['name']}", "---", "",
+           f"# {doc['title']}", ""]
     if doc["subtitle"]:
         out += [f"*{doc['subtitle']}*", ""]
     info = [x for x in [doc["author"], doc["date"]] if x]
@@ -192,27 +203,51 @@ def render_md(doc: dict) -> str:
 
 # ───────────────────────── HTML ─────────────────────────
 
-CSS = """
-:root{--ink:#1f2933;--muted:#616e7c;--accent:#2457a6;--soft:#eef3fb;--line:#d9e2ec}
-*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;color:var(--ink);line-height:1.75;background:#fafbfc}
-.layout{display:grid;grid-template-columns:260px 1fr;max-width:1200px;margin:0 auto}
-nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px;border-right:1px solid var(--line);font-size:14px}
-nav h2{font-size:13px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
-nav ol{padding-left:18px}nav a{color:var(--ink);text-decoration:none}nav a:hover{color:var(--accent)}
-main{padding:40px 56px;max-width:880px}
-header.cover{border-bottom:3px solid var(--accent);padding-bottom:18px;margin-bottom:28px}
-header.cover h1{font-size:30px;margin:0 0 6px}.subtitle{color:var(--muted);margin:0}
-.meta{color:var(--muted);font-size:14px}.note{background:var(--soft);border-left:4px solid var(--accent);padding:10px 14px;margin:12px 0;font-size:14px}
-.note.warn{background:#fff7e6;border-color:#d97706}
-section.step{margin:44px 0}.step-badge{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:2px 12px;font-size:13px;margin-bottom:6px}
-section.step>h2{font-size:24px;margin:4px 0 2px}.purpose{color:var(--muted);margin-top:0}
-h3{font-size:19px;margin-top:28px;border-bottom:1px solid var(--line);padding-bottom:4px}h4{font-size:16px}
-table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}th,td{border:1px solid var(--line);padding:6px 9px;vertical-align:top}th{background:var(--soft);text-align:left}
-blockquote{margin:14px 0;padding:8px 16px;border-left:4px solid var(--line);color:#3e4c59;background:#fff}
-code{background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:.92em}pre{background:#f0f2f5;padding:12px;overflow:auto;border-radius:6px}
-.cite{color:var(--accent);font-size:.88em;white-space:nowrap}.pending{color:#b45309}
-@media (max-width:900px){.layout{display:block}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 18px}}
-@media print{nav{display:none}.layout{display:block}main{max-width:none;padding:0}section.step{page-break-before:always}}
+def build_css() -> str:
+    c = {k: "#" + v for k, v in THEME["colors"].items()}
+    serif = css_font_stack(THEME, "body")
+    mono = ",".join([f'"{THEME["fonts"]["mono"]}"'] + list(THEME["fonts"].get("mono_fallback", [])))
+    return f"""
+:root{{--bg:{c['background']};--surface:{c['surface']};--line:{c['line']};--ink:{c['text']};--ink2:{c['text_secondary']};
+--muted:{c['muted']};--subtle:{c['subtle']};--accent:{c['accent']};--accent-text:{c['accent_text']};--accent-soft:{c['accent_soft']};
+--warn:{c['warn']};--warn-soft:{c['warn_soft']};--serif:{serif};--mono:{mono}}}
+*{{box-sizing:border-box}}
+html{{background:var(--bg)}}
+body{{margin:0;font-family:var(--serif);color:var(--ink);background:var(--bg);line-height:1.85;font-size:17px;
+-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}}
+.layout{{display:grid;grid-template-columns:280px 1fr;max-width:1240px;margin:0 auto}}
+nav{{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:48px 24px 32px 28px;border-right:1px solid var(--line);font-size:14.5px;line-height:1.7}}
+nav h2{{font-size:12px;letter-spacing:.14em;color:var(--subtle);font-weight:600;margin:0 0 14px}}
+nav ol,nav ul{{padding-left:0;list-style:none;margin:0 0 18px}}nav li{{margin:6px 0}}
+nav ol{{counter-reset:s}}nav ol li{{counter-increment:s}}nav ol li::before{{content:counter(s,decimal-leading-zero);color:var(--accent);font-size:12px;margin-right:10px;font-variant-numeric:tabular-nums}}
+nav a{{color:var(--ink2);text-decoration:none}}nav a:hover{{color:var(--accent-text)}}
+main{{padding:72px 72px 96px;max-width:860px}}
+header.cover{{padding-bottom:28px;margin-bottom:36px;border-bottom:1px solid var(--line)}}
+header.cover::before{{content:"";display:block;width:56px;height:4px;background:var(--accent);border-radius:2px;margin-bottom:28px}}
+header.cover h1{{font-size:38px;line-height:1.3;font-weight:600;margin:0 0 12px;letter-spacing:.01em}}
+.subtitle{{color:var(--muted);margin:0;font-size:19px}}.meta{{color:var(--subtle);font-size:14.5px;margin-top:14px}}
+.note{{background:var(--surface);border-radius:10px;padding:14px 18px;margin:14px 0;font-size:15px;color:var(--ink2)}}
+.note.warn{{background:var(--warn-soft);color:var(--warn)}}
+section.step{{margin:80px 0 0;padding-top:8px}}
+.step-badge{{display:inline-block;color:var(--accent-text);font-size:13px;letter-spacing:.12em;font-weight:600;margin-bottom:10px}}
+.step-badge::before{{content:"";display:inline-block;width:22px;height:2px;background:var(--accent);vertical-align:middle;margin-right:10px}}
+section.step>h2{{font-size:30px;line-height:1.35;font-weight:600;margin:0 0 8px}}
+section.step>h2 small{{font-size:17px;font-weight:400;color:var(--subtle);margin-left:6px}}
+.purpose{{color:var(--muted);margin:0 0 26px;font-size:16.5px}}
+h3{{font-size:21px;font-weight:600;margin:40px 0 12px}}h4{{font-size:17.5px;font-weight:600;margin:28px 0 8px}}h5,h6{{font-size:16px}}
+p{{margin:0 0 16px}}ul,ol{{padding-left:24px}}li{{margin:4px 0}}li::marker{{color:var(--accent)}}
+a{{color:var(--accent-text);text-decoration-color:var(--accent);text-underline-offset:3px}}
+strong{{font-weight:700}}
+table{{border-collapse:collapse;width:100%;margin:22px 0;font-size:14.5px;line-height:1.6}}
+th,td{{border-bottom:1px solid var(--line);padding:9px 12px;vertical-align:top;text-align:left}}
+th{{background:var(--surface);font-weight:600;border-bottom:2px solid var(--line)}}
+blockquote{{margin:20px 0;padding:4px 0 4px 20px;border-left:3px solid var(--accent);color:var(--ink2);font-style:italic}}
+code{{font-family:var(--mono);background:var(--surface);padding:1px 6px;border-radius:4px;font-size:.88em}}
+pre{{font-family:var(--mono);background:var(--surface);padding:16px;overflow:auto;border-radius:10px;font-size:14px}}
+hr{{border:0;border-top:1px solid var(--line);margin:36px 0}}
+.cite{{color:var(--accent-text);font-size:.86em;white-space:nowrap}}.pending{{color:var(--warn)}}
+@media (max-width:900px){{.layout{{display:block}}nav{{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:24px 20px}}main{{padding:40px 22px 64px}}header.cover h1{{font-size:30px}}}}
+@media print{{html,body{{background:#fff}}nav{{display:none}}.layout{{display:block}}main{{max-width:none;padding:0}}section.step{{page-break-before:always;margin-top:0}}}}
 """
 
 
@@ -304,7 +339,11 @@ def render_html(doc: dict) -> str:
     lang = "zh-Hant" if doc["lang"].startswith("zh") else doc["lang"]
     return (f'<!DOCTYPE html>\n<html lang="{e(lang)}"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1">'
-            f"<title>{e(doc['title'])}</title><style>{CSS}</style></head><body>"
+            f'<meta name="theme-color" content="#{THEME["colors"]["background"]}">'
+            f'<link rel="preconnect" href="https://fonts.googleapis.com">'
+            f'<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+            f'<link rel="stylesheet" href="{e(THEME["fonts"]["web_css"])}">'
+            f"<title>{e(doc['title'])}</title><style>{build_css()}</style></head><body>"
             f'<div class="layout">{"".join(nav)}<main>{"".join(body)}</main></div></body></html>\n')
 
 
@@ -318,25 +357,89 @@ def render_docx(doc: dict, path: Path) -> None:
     from docx.shared import Pt, RGBColor  # type: ignore
 
     d = docx.Document()
+    C = {k: RGBColor(*rgb(THEME, k)) for k in THEME["colors"]}
+    BODY = font("body")
 
-    def set_font(style_or_run, size=None):
+    def set_font(style_or_run, size=None, name=None, color=None):
+        name = name or BODY
         f = style_or_run.font
-        f.name = LATIN_FONT
+        f.name = name
         if size:
             f.size = Pt(size)
+        if color is not None:
+            f.color.rgb = color
         el = style_or_run.element if hasattr(style_or_run, "element") else style_or_run._element
         rpr = el.get_or_add_rPr()
         fonts = rpr.find(qn("w:rFonts"))
         if fonts is None:
             fonts = OxmlElement("w:rFonts")
-            rpr.append(fonts)
-        fonts.set(qn("w:eastAsia"), CJK_FONT)
-        fonts.set(qn("w:ascii"), LATIN_FONT)
-        fonts.set(qn("w:hAnsi"), LATIN_FONT)
+            rpr.insert(0, fonts)
+        # 範本的標題樣式用「佈景主題字型」，會蓋過明確字型，所以先拿掉
+        for attr in ("w:asciiTheme", "w:hAnsiTheme", "w:eastAsiaTheme", "w:cstheme"):
+            fonts.attrib.pop(qn(attr), None)
+        for attr in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+            fonts.set(qn(attr), name)
 
-    set_font(d.styles["Normal"], 11)
-    for name in ["Heading 1", "Heading 2", "Heading 3", "Heading 4", "Title", "Subtitle"]:
+    def shade(cell, hex_color):
+        tcpr = cell._tc.get_or_add_tcPr()
+        shd = OxmlElement("w:shd")
+        shd.set(qn("w:val"), "clear")
+        shd.set(qn("w:color"), "auto")
+        shd.set(qn("w:fill"), hex_color)
+        tcpr.append(shd)
+
+    def table_borders(table):
+        tblpr = table._tbl.tblPr
+        borders = OxmlElement("w:tblBorders")
+        for edge in ("top", "bottom", "insideH"):
+            el = OxmlElement(f"w:{edge}")
+            el.set(qn("w:val"), "single")
+            el.set(qn("w:sz"), "6")
+            el.set(qn("w:space"), "0")
+            el.set(qn("w:color"), THEME["colors"]["line"])
+            borders.append(el)
+        for edge in ("left", "right", "insideV"):
+            el = OxmlElement(f"w:{edge}")
+            el.set(qn("w:val"), "nil")
+            borders.append(el)
+        tblpr.append(borders)
+
+    sz = THEME["sizes"]
+    normal = d.styles["Normal"]
+    set_font(normal, sz.get("docx_body_pt", 11), color=C["text"])
+    normal.paragraph_format.line_spacing = sz.get("docx_line_spacing", 1.4)
+    normal.paragraph_format.space_after = Pt(6)
+    heading_sizes = {"Title": 28, "Subtitle": 14, "Heading 1": 20, "Heading 2": 15, "Heading 3": 13, "Heading 4": 12}
+    heading_colors = {"Title": C["text"], "Subtitle": C["muted"], "Heading 1": C["text"],
+                      "Heading 2": C["text"], "Heading 3": C["text_secondary"], "Heading 4": C["text_secondary"]}
+    for name, size in heading_sizes.items():
+        st = d.styles[name]
+        set_font(st, size, color=heading_colors[name])
+        st.font.italic = False
+        st.font.bold = name not in ("Subtitle",)
+        st.paragraph_format.space_before = Pt(18 if name.startswith("Heading") else 0)
+        st.paragraph_format.space_after = Pt(8)
+    # 標題底線換成陶土色細線
+    title_ppr = d.styles["Title"].element.get_or_add_pPr()
+    for old in title_ppr.findall(qn("w:pBdr")):
+        title_ppr.remove(old)
+    pbdr = OxmlElement("w:pBdr")
+    bottom = OxmlElement("w:bottom")
+    for k, v in (("w:val", "single"), ("w:sz", "12"), ("w:space", "8"), ("w:color", THEME["colors"]["accent"])):
+        bottom.set(qn(k), v)
+    pbdr.append(bottom)
+    title_ppr.append(pbdr)
+    quote = d.styles["Quote"]
+    set_font(quote, color=C["text_secondary"])
+    quote.font.italic = True
+    for name in ("List Bullet", "List Bullet 2", "List Bullet 3", "List Number"):
         set_font(d.styles[name])
+    # 米白頁面底色（Word 畫面上顯示；列印時 Word 預設不印底色）
+    bg = OxmlElement("w:background")
+    bg.set(qn("w:color"), THEME["colors"]["background"])
+    d.element.insert(0, bg)
+    disp = OxmlElement("w:displayBackgroundShape")
+    d.settings.element.append(disp)
 
     def add_runs(par, text):
         for style, t, url in inline_runs(text):
@@ -347,10 +450,12 @@ def render_docx(doc: dict, path: Path) -> None:
             elif style == "i":
                 r.italic = True
             elif style == "c":
-                r.font.name = "Consolas"
+                set_font(r, name=font("mono"))
             elif style == "a":
                 r.underline = True
-                r.font.color.rgb = RGBColor(0x24, 0x57, 0xA6)
+                r.font.color.rgb = C["accent_text"]
+            if re.fullmatch(r"\[P\d{2}[^\]]*\]", t.strip()):
+                r.font.color.rgb = C["accent_text"]
 
     def add_blocks(blocks):
         for b in blocks:
@@ -363,8 +468,7 @@ def render_docx(doc: dict, path: Path) -> None:
             elif b.kind == "code":
                 p = d.add_paragraph()
                 r = p.add_run(b.text)
-                r.font.name = "Consolas"
-                r.font.size = Pt(9)
+                set_font(r, 9, name=font("mono"))
             elif b.kind == "hr":
                 d.add_paragraph("")
             elif b.kind == "list":
@@ -375,12 +479,15 @@ def render_docx(doc: dict, path: Path) -> None:
             elif b.kind == "table":
                 rows = b.rows
                 t = d.add_table(rows=len(rows), cols=len(rows[0]))
-                t.style = "Light Grid Accent 1"
+                table_borders(t)
                 for ri, row in enumerate(rows):
                     for ci, cell in enumerate(row):
                         c = t.cell(ri, ci)
                         c.text = ""
+                        if ri == 0:
+                            shade(c, THEME["colors"]["surface"])
                         add_runs(c.paragraphs[0], cell)
+                        c.paragraphs[0].paragraph_format.line_spacing = 1.2
                         for r in c.paragraphs[0].runs:
                             r.font.size = Pt(9.5)
                             if ri == 0:
@@ -394,7 +501,7 @@ def render_docx(doc: dict, path: Path) -> None:
         add_runs(d.add_paragraph(style="Subtitle"), doc["subtitle"])
     info = " · ".join(x for x in [doc["author"], doc["date"]] if x)
     if info:
-        d.add_paragraph(info)
+        set_font(d.add_paragraph().add_run(info), color=C["subtle"])
     if doc["question"]:
         add_runs(d.add_paragraph(), f"**研究問題**：{doc['question']}")
     for line in [corpus_line(doc), mode_note(doc)]:
@@ -431,7 +538,7 @@ def render_docx(doc: dict, path: Path) -> None:
         pp = d.add_paragraph()
         r = pp.add_run(s["purpose"])
         r.italic = True
-        set_font(r)
+        set_font(r, color=C["muted"])
         add_blocks(s["blocks"])
 
     for a in doc["appendices"]:
@@ -443,8 +550,10 @@ def render_docx(doc: dict, path: Path) -> None:
     if doc["author"]:
         d.core_properties.author = doc["author"]
     for sec in d.sections:
-        sec.footer.paragraphs[0].text = doc["title"]
-        sec.footer.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+        fp = sec.footer.paragraphs[0]
+        fp.text = ""
+        set_font(fp.add_run(doc["title"]), 9, color=C["subtle"])
+        fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
     d.save(str(path))
 
 
@@ -517,18 +626,40 @@ def build_slide_units(blocks: list[Block]) -> list[dict]:
 def render_pptx(doc: dict, path: Path) -> None:
     from pptx import Presentation  # type: ignore
     from pptx.dml.color import RGBColor  # type: ignore
+    from pptx.enum.shapes import MSO_SHAPE  # type: ignore
+    from pptx.enum.text import PP_ALIGN  # type: ignore
     from pptx.oxml.ns import qn  # type: ignore
     from pptx.util import Emu, Inches, Pt  # type: ignore
 
-    ACCENT = RGBColor(0x24, 0x57, 0xA6)
-    MUTED = RGBColor(0x61, 0x6E, 0x7C)
+    C = {k: RGBColor(*rgb(THEME, k)) for k in THEME["colors"]}
+    ACCENT, MUTED, INK = C["accent_text"], C["muted"], C["text"]
+    BODY = font("body")
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
     L_TITLE, L_CONTENT, L_SECTION, L_TONLY = (prs.slide_layouts[i] for i in (0, 1, 2, 5))
+    _add_slide = prs.slides.add_slide
+
+    def add_slide(layout, dark=False):
+        """每張投影片都是米白底；章節頁用淺陶土色底。"""
+        sl = _add_slide(layout)
+        fill = sl.background.fill
+        fill.solid()
+        fill.fore_color.rgb = C["accent_soft"] if dark else C["background"]
+        return sl
+
+    def bar(slide, left, top, width, height, color):
+        shp = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, left, top, width, height)
+        shp.fill.solid()
+        shp.fill.fore_color.rgb = color
+        shp.line.fill.background()
+        shp.shadow.inherit = False
+        return shp
 
     def style_run(run, size=None, bold=None, italic=None, color=None):
         f = run.font
-        f.name = LATIN_FONT
+        f.name = BODY
+        if color is None:
+            color = INK
         if size:
             f.size = Pt(size)
         if bold is not None:
@@ -543,39 +674,49 @@ def render_pptx(doc: dict, path: Path) -> None:
             if el is None:
                 el = rpr.makeelement(qn(tag), {})
                 rpr.append(el)
-            el.set("typeface", CJK_FONT)
+            el.set("typeface", BODY)
 
     def set_text(shape, text, size, bold=False, color=None):
         tf = shape.text_frame
         tf.clear()
         tf.word_wrap = True
-        r = tf.paragraphs[0].add_run()
-        r.text = text
-        style_run(r, size, bold, color=color)
+        for i, line in enumerate(text.split("\n")):
+            para = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+            para.alignment = PP_ALIGN.LEFT
+            r = para.add_run()
+            r.text = line
+            style_run(r, size, bold, color=color)
 
     def place_title(slide, text, size=28):
         t = slide.shapes.title
-        t.left, t.top, t.width, t.height = Inches(0.6), Inches(0.35), Inches(12.1), Inches(0.95)
-        set_text(t, clip(text, 90), size, True, ACCENT)
+        t.left, t.top, t.width, t.height = Inches(0.6), Inches(0.42), Inches(12.1), Inches(0.9)
+        set_text(t, clip(text, 90), size, True, INK)
+        bar(slide, Inches(0.6), Inches(0.32), Inches(0.7), Inches(0.06), C["accent"])
         return t
 
     def footer(slide, text):
+        bar(slide, Inches(0.6), Inches(6.95), Inches(12.1), Emu(9525), C["line"])
         tb = slide.shapes.add_textbox(Inches(0.6), Inches(7.0), Inches(12.1), Inches(0.35))
-        set_text(tb, text, 11, color=MUTED)
+        set_text(tb, text, 11, color=C["subtle"])
 
     def add_notes(slide, notes):
         if notes:
             slide.notes_slide.notes_text_frame.text = "\n".join(notes)[:20000]
 
     # 封面
-    s = prs.slides.add_slide(L_TITLE)
-    set_text(s.shapes.title, doc["title"], 40, True, ACCENT)
+    s = add_slide(L_TITLE)
+    bar(s, Inches(0.9), Inches(2.05), Inches(1.0), Inches(0.08), C["accent"])
+    s.shapes.title.left, s.shapes.title.top = Inches(0.9), Inches(2.3)
+    s.shapes.title.width, s.shapes.title.height = Inches(11.5), Inches(2.0)
+    s.placeholders[1].left, s.placeholders[1].top = Inches(0.9), Inches(4.45)
+    s.placeholders[1].width, s.placeholders[1].height = Inches(11.5), Inches(1.4)
+    set_text(s.shapes.title, doc["title"], 40, True, INK)
     sub = "\n".join(x for x in [doc["subtitle"], " · ".join(y for y in [doc["author"], doc["date"]] if y)] if x)
     set_text(s.placeholders[1], sub, 20, color=MUTED)
     add_notes(s, [x for x in [doc["question"], corpus_line(doc), mode_note(doc)] if x])
 
     # 議程
-    s = prs.slides.add_slide(L_CONTENT)
+    s = add_slide(L_CONTENT)
     place_title(s, "九個步驟")
     body = s.placeholders[1]
     body.left, body.top, body.width, body.height = Inches(0.8), Inches(1.4), Inches(11.8), Inches(5.4)
@@ -590,9 +731,15 @@ def render_pptx(doc: dict, path: Path) -> None:
 
     MAX_LINES = 10
     for st in doc["steps"]:
-        sec = prs.slides.add_slide(L_SECTION)
-        set_text(sec.shapes.title, f"步驟 {st['n']}｜{st['zh']}", 36, True, ACCENT)
-        set_text(sec.placeholders[1], f"{st['en']} · {st['purpose']}", 18, color=MUTED)
+        sec = add_slide(L_SECTION, dark=True)
+        num = sec.shapes.add_textbox(Inches(0.9), Inches(1.2), Inches(4), Inches(1.6))
+        set_text(num, f"{st['n']:02d}", 72, True, C["accent"])
+        sec.shapes.title.left, sec.shapes.title.top = Inches(0.9), Inches(3.0)
+        sec.shapes.title.width, sec.shapes.title.height = Inches(11.5), Inches(1.3)
+        sec.placeholders[1].left, sec.placeholders[1].top = Inches(0.9), Inches(4.4)
+        sec.placeholders[1].width, sec.placeholders[1].height = Inches(11.5), Inches(1.4)
+        set_text(sec.shapes.title, f"步驟 {st['n']}｜{st['zh']}", 36, True, INK)
+        set_text(sec.placeholders[1], f"{st['en']} · {st['purpose']}", 18, color=C["text_secondary"])
         if not st["done"]:
             continue
         for unit in build_slide_units(st["blocks"]):
@@ -610,7 +757,7 @@ def render_pptx(doc: dict, path: Path) -> None:
             if page:
                 pages.append(page)
             for pi, page in enumerate(pages):
-                sl = prs.slides.add_slide(L_CONTENT)
+                sl = add_slide(L_CONTENT)
                 place_title(sl, title + ("（續）" if pi else ""))
                 ph = sl.placeholders[1]
                 ph.left, ph.top, ph.width, ph.height = Inches(0.8), Inches(1.35), Inches(11.8), Inches(5.5)
@@ -630,7 +777,7 @@ def render_pptx(doc: dict, path: Path) -> None:
                 head, *data = rows
                 chunks = [data[i:i + 7] for i in range(0, max(len(data), 1), 7)] or [[]]
                 for ci, chunk in enumerate(chunks):
-                    sl = prs.slides.add_slide(L_TONLY)
+                    sl = add_slide(L_TONLY)
                     place_title(sl, title + ("（表，續）" if ci else "（表）"))
                     nrows, ncols = len(chunk) + 1, len(head)
                     height = Inches(min(5.4, 0.55 * nrows))
@@ -640,7 +787,10 @@ def render_pptx(doc: dict, path: Path) -> None:
                     limit = max(30, int(260 / ncols))
                     for r_i, row in enumerate([head] + chunk):
                         for c_i, cell in enumerate(row):
-                            tfc = gt.cell(r_i, c_i).text_frame
+                            cell_obj = gt.cell(r_i, c_i)
+                            cell_obj.fill.solid()
+                            cell_obj.fill.fore_color.rgb = C["surface"] if r_i == 0 else C["background"]
+                            tfc = cell_obj.text_frame
                             tfc.clear()
                             tfc.word_wrap = True
                             run = tfc.paragraphs[0].add_run()
@@ -660,7 +810,7 @@ def render_pptx(doc: dict, path: Path) -> None:
             elif b.kind in ("para", "quote"):
                 lines.append(plain(b.text))
         for pi in range(0, max(len(lines), 1), 8):
-            sl = prs.slides.add_slide(L_CONTENT)
+            sl = add_slide(L_CONTENT)
             place_title(sl, a["title"] + ("（續）" if pi else ""))
             ph = sl.placeholders[1]
             ph.left, ph.top, ph.width, ph.height = Inches(0.8), Inches(1.35), Inches(11.8), Inches(5.5)
@@ -675,7 +825,7 @@ def render_pptx(doc: dict, path: Path) -> None:
             add_notes(sl, [a["md"]])
 
     # 收尾：文獻數量
-    s = prs.slides.add_slide(L_CONTENT)
+    s = add_slide(L_CONTENT)
     place_title(s, "附錄：分析文獻")
     ph = s.placeholders[1]
     ph.left, ph.top, ph.width, ph.height = Inches(0.8), Inches(1.35), Inches(11.8), Inches(5.5)
@@ -723,7 +873,11 @@ def main() -> int:
     ap.add_argument("--out-dir", help="輸出資料夾（預設 <workspace>/exports）")
     ap.add_argument("--name", help="檔名（不含副檔名，預設用報告標題）")
     ap.add_argument("--strict", action="store_true", help="缺任何步驟就不輸出")
+    ap.add_argument("--theme", help="外觀設定 JSON（預設 lit-review-export/theme/theme.json）")
     args = ap.parse_args()
+    if args.theme:
+        global THEME
+        THEME = load_theme(args.theme)
 
     ws = Path(args.workspace).expanduser().resolve()
     if not (ws / "steps").is_dir():

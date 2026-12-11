@@ -2,7 +2,7 @@
 name: lit-review-export
 description: "Export a finished (or partly finished) nine-step literature analysis workspace (_litreview folder) as Markdown, HTML, DOCX or PPTX. Use when the user asks to export, convert, re-render or download the nine-step literature report in another format. Triggers on: export literature report, render report, make slides from the analysis, 匯出報告, 輸出成 Word, 輸出成簡報, 轉成 PPTX, 轉成 HTML, 文獻分析報告輸出"
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   last_updated: "2026-12-11"
   status: active
   related_skills:
@@ -33,9 +33,18 @@ metadata:
    python3 "SKILL_DIR/scripts/render_report.py" <WS> --format <md|html|docx|pptx|all|docx,pptx> [--name 檔名] [--out-dir 資料夾]
    ```
 
-4. 回報輸出的檔案路徑。DOCX 的目錄在 Word 中按右鍵「更新功能變數」才會出現頁碼。PPTX 的長段落只放第一句在投影片上，完整內容在備忘稿。
+4. 回報輸出的檔案路徑。DOCX 的目錄在 Word 中按右鍵「更新功能變數」才會出現頁碼。PPTX 的長段落在投影片上最多放四句，完整內容在備忘稿。
 
-## 想調整外觀時
+## 報告外觀
+
+四種格式共用 `theme/theme.json`：米白底（#FAF9F5）、近黑文字（#141413）、陶土色重點（#D97757，小字用較深的 #B5532E 以維持對比）、暖灰表頭與分隔線，字型是 **Noto Serif TC**（思源宋體的 Google Fonts 版本，SIL OFL 授權）。外觀只取這種暖色、留白多的編輯風格，不放任何公司名稱或標誌。
+
+- **HTML**：從 Google Fonts 載入 Noto Serif TC，離線時依序退回 Source Han Serif TC、Songti TC、PMingLiU、serif。
+- **DOCX／PPTX**：檔案裡指定 Noto Serif TC，但字型不會內嵌。電腦沒裝時 Word／PowerPoint 會用其他字型代替，版面仍正常。輸出後提醒使用者一次：到 https://fonts.google.com/noto/specimen/Noto+Serif+TC 下載安裝（Windows：右鍵「為所有使用者安裝」；macOS：用「字體簿」開啟安裝），再重開檔案。不要替使用者安裝字型。
+- **Markdown**：開頭的前置資料寫明 `mainfont: Noto Serif TC`，用 pandoc 再轉檔時會沿用。
+- 想換配色或字型：複製 `theme/theme.json` 改顏色與字型，再加 `--theme 新檔.json` 重新輸出。
+
+## 想調整內容時
 
 - 標題、副標、作者：改 `WS/report.meta.json` 後重新輸出。
 - 某一步的內容：直接編輯 `WS/steps/` 裡的 Markdown，再重新輸出；不需要重跑分析。

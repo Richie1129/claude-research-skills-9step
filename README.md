@@ -1,6 +1,6 @@
 # Nine-Step AI Literature Analysis — Claude Code Plugin
 
-[![Version](https://img.shields.io/badge/version-v0.1.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v0.2.0-D97757)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 English | [繁體中文](README.zh-TW.md)
@@ -67,6 +67,13 @@ Prompts (paraphrased from the article), output templates and checklists live in 
 | HTML | Single self-contained page with a sidebar TOC; prints to PDF |
 | DOCX | Cover, TOC field (update fields in Word), heading styles, tables |
 | PPTX | 16:9, one section slide per step, tables paginated, full text in speaker notes |
+
+All four formats share one look, defined in [`lit-review-export/theme/theme.json`](lit-review-export/theme/theme.json): warm off-white background `#FAF9F5`, near-black text `#141413`, a muted clay accent `#D97757` (darker `#B5532E` for small text), warm grey rules, generous whitespace, and **Noto Serif TC** for both CJK and Latin text. No company names or logos are included.
+
+- HTML loads Noto Serif TC from Google Fonts and falls back to Source Han Serif TC, Songti TC, PMingLiU, serif.
+- DOCX and PPTX name the font but do not embed it. Install [Noto Serif TC from Google Fonts](https://fonts.google.com/noto/specimen/Noto+Serif+TC) (SIL OFL) for the intended look; otherwise Word or PowerPoint substitutes another font.
+- Markdown carries `mainfont: Noto Serif TC` in its front matter for pandoc.
+- To use another palette or font, copy `theme.json`, edit it and pass `--theme my-theme.json`.
 
 All reports include three appendices: human review checklist, AI-use disclosure, and the reference list.
 

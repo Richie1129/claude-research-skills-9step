@@ -1,0 +1,34 @@
+{
+  "name": "warm-editorial",
+  "label": "暖色編輯風（米白底、深色文字、陶土色重點）",
+  "description": "四種輸出格式共用的報告外觀。只定義顏色、字型與版面節奏，不含任何公司標誌或名稱。要換風格時改這個檔，或用 render_report.py --theme 指向另一份同格式的 JSON。",
+  "fonts": {
+    "body": "Noto Serif TC",
+    "heading": "Noto Serif TC",
+    "fallback": ["Source Han Serif TC", "Songti TC", "PMingLiU", "MingLiU", "Georgia", "serif"],
+    "mono": "Consolas",
+    "mono_fallback": ["Menlo", "monospace"],
+    "web_css": "https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap",
+    "install_url": "https://fonts.google.com/noto/specimen/Noto+Serif+TC"
+  },
+  "colors": {
+    "background": "FAF9F5",
+    "surface": "F0EEE6",
+    "line": "E8E6DC",
+    "text": "141413",
+    "text_secondary": "3D3D3A",
+    "muted": "5E5D59",
+    "subtle": "87867F",
+    "accent": "D97757",
+    "accent_text": "B5532E",
+    "accent_soft": "F5E4DA",
+    "warn_soft": "FBEFD9",
+    "warn": "A8611B"
+  },
+  "sizes": {
+    "docx_body_pt": 11,
+    "docx_line_spacing": 1.4,
+    "pptx_title_pt": 28,
+    "pptx_body_pt": 18
+  }
+}

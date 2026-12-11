@@ -1,3 +1,11 @@
+---
+lang: zh-TW
+mainfont: Noto Serif TC
+CJKmainfont: Noto Serif TC
+monofont: Consolas
+theme: warm-editorial
+---
+
 # 回饋素養是個人特質還是可培養的能力？文獻分析：九步驟
 
 *依九個提示完成的 AI 輔助文獻分析*
