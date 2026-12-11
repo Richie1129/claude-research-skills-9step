@@ -1,0 +1,12 @@
+{
+  "title": "（主題）的文獻分析：九步驟",
+  "subtitle": "依九個提示完成的 AI 輔助文獻分析",
+  "author": "",
+  "date": "",
+  "language": "zh-TW",
+  "research_question": "",
+  "citation_style": "pxx",
+  "mode": "fulltext",
+  "ai_tool": "Claude Code + lit-review-9step plugin v0.1.0",
+  "ai_model": ""
+}

@@ -1,0 +1,43 @@
+# P01 | P1-chen2021.pdf
+
+[[p.1]]
+Feedback Literacy Predicts Revision Quality in Undergraduate 
+Writing: A Survey Study
+A. Chen and B. Lin (FICTIONAL TEST FIXTURE — not a real paper)
+2021
+Abstract
+This fictional study surveyed 412 undergraduates in Taiwan to test whether student feedback 
+literacy predicts the quality of essay revisions. Feedback literacy, following Carless and Boud 
+(2018), was treated as a stable individual capacity with four components: appreciating 
+feedback, making judgements, managing affect, and taking action. Higher feedback literacy 
+scores were associated with higher revision quality (r = .41). We conclude that feedback literacy 
+is a trait-like capacity that instructors should measure at entry.
+1. Introduction
+Students often receive comments but do not use them. Carless and Boud (2018) proposed the 
+concept of student feedback literacy to describe the understandings, capacities and dispositions 
+needed to make sense of feedback. Most later work assumes that feedback literacy belongs to 
+the individual student and can be measured with a self-report scale. We share this assumption.
+2. Method
+We administered a 24-item self-report Feedback Literacy Scale to 412 second-year students in 
+three universities. Revision quality was rated by two raters on a 6-point rubric (inter-rater 
+kappa = .78). We used correlation and multiple regression. Data were collected once, at the end 
+of the semester. No intervention was introduced.
+3. Results
+Feedback literacy correlated with revision quality, r = .41, p < .001. The “taking action” 
+component had the strongest association (beta = .29). Managing affect was not a significant 
+predictor once other components were controlled.
+4. Discussion
+Feedback literacy appears to be a relatively stable capacity that students bring with them. 
+Because it is stable, instructors should screen it at entry and stream students accordingly.
+
+[[p.2]]
+Contrary to Ortiz and Park (2022, in press at the time of writing), we do not believe short 
+workshops can change it meaningfully.
+5. Limitations and future research
+The study is cross-sectional, so causal direction cannot be established. All measures except 
+revision quality were self-report. The sample came only from Taiwanese universities. Future 
+research should use longitudinal designs and observe feedback use directly rather than through 
+self-report.
+References
+Carless, D., & Boud, D. (2018). The development of student feedback literacy. Assessment & 
+Evaluation in Higher Education.

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+~$*
+# 使用者自己的分析工作區（範例除外）
+_litreview/
+!examples/**/_litreview/

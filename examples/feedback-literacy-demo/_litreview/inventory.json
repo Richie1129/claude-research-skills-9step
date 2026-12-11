@@ -1,0 +1,63 @@
+{
+  "generated_at": "2026-12-11T06:54:18",
+  "source_folder": "../../../tests/fixtures/papers",
+  "output_folder": ".",
+  "count": 5,
+  "papers": [
+    {
+      "id": "P01",
+      "file": "P1-chen2021.pdf",
+      "path": "P1-chen2021.pdf",
+      "pages": 2,
+      "chars": 2494,
+      "method": "pypdf",
+      "title_guess": "Feedback Literacy Predicts Revision Quality in Undergraduate Writing: A Survey Study",
+      "year_guess": "2021",
+      "warnings": []
+    },
+    {
+      "id": "P02",
+      "file": "P2-ortiz2022.pdf",
+      "path": "P2-ortiz2022.pdf",
+      "pages": 2,
+      "chars": 2302,
+      "method": "pypdf",
+      "title_guess": "A Four-Week Workshop Improves Student Feedback Literacy: A Randomised Controlled Trial",
+      "year_guess": "2022",
+      "warnings": []
+    },
+    {
+      "id": "P03",
+      "file": "P3-nakamura2023.pdf",
+      "path": "P3-nakamura2023.pdf",
+      "pages": 2,
+      "chars": 2320,
+      "method": "pypdf",
+      "title_guess": "Feedback Literacy as a Shared Accomplishment: A Classroom Case Study",
+      "year_guess": "2023",
+      "warnings": []
+    },
+    {
+      "id": "P04",
+      "file": "P4-wang2024.docx",
+      "path": "P4-wang2024.docx",
+      "pages": 0,
+      "chars": 2207,
+      "method": "python-docx",
+      "title_guess": "Do Students Use AI-Generated Feedback? Feedback Literacy and Chatbot Feedback Uptake",
+      "year_guess": "2024",
+      "warnings": []
+    },
+    {
+      "id": "P05",
+      "file": "P5-garcia2025.txt",
+      "path": "P5-garcia2025.txt",
+      "pages": 0,
+      "chars": 2064,
+      "method": "text",
+      "title_guess": "Feedback Literacy Interventions: A Meta-Analysis of 18 Studies",
+      "year_guess": "2025",
+      "warnings": []
+    }
+  ]
+}

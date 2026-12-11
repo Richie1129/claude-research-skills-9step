@@ -1,0 +1,24 @@
+Feedback Literacy Interventions: A Meta-Analysis of 18 Studies
+I. Garcia and J. Smith (FICTIONAL TEST FIXTURE — not a real paper), 2025
+
+Abstract
+This fictional meta-analysis pooled 18 intervention studies (k = 18, N = 2,140) that aimed to improve student feedback literacy. The pooled effect on self-reported feedback literacy was g = 0.48, while the pooled effect on behavioural outcomes such as revision quality was smaller, g = 0.21. Effects were larger in interventions that included peer review practice.
+
+Introduction
+Since Carless and Boud (2018), many interventions have been tested. Ortiz and Park (2022) reported a randomised trial with a large effect on the self-report scale. Whether gains on self-report scales translate into behaviour is unclear.
+
+Method
+We searched databases up to 2024, included studies with a comparison group, and used random-effects models. Risk of bias was rated for each study. Twelve of the 18 studies relied only on self-report outcomes.
+
+Results
+Self-report outcomes: g = 0.48, 95% CI [0.36, 0.60]. Behavioural outcomes: g = 0.21, 95% CI [0.05, 0.37]. Heterogeneity was high (I^2 = 71%). Interventions with peer review practice showed larger effects (g = 0.57) than those using only guidance sheets (g = 0.29). Only two studies followed students beyond three months.
+
+Discussion
+Feedback literacy can be improved, but the gap between self-report and behavioural effects suggests that self-report scales overstate change. The field largely assumes that the scale measures a capacity that transfers to behaviour; our results question this. No study measured teacher feedback literacy as a moderator.
+
+Limitations and future research
+Most included studies were from higher education in East Asia, Australia and Europe. Few studies were randomised. Future work should prioritise behavioural outcomes, long follow-ups, and secondary school contexts.
+
+References
+Carless, D., & Boud, D. (2018). The development of student feedback literacy.
+Ortiz, C., & Park, D. (2022). A four-week workshop improves student feedback literacy.

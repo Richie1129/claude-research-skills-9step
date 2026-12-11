@@ -1,0 +1,12 @@
+{
+  "title": "回饋素養是個人特質還是可培養的能力？文獻分析：九步驟",
+  "subtitle": "依九個提示完成的 AI 輔助文獻分析",
+  "author": "",
+  "date": "2026-12-11",
+  "language": "zh-TW",
+  "research_question": "回饋素養是個人特質還是可以培養的能力？",
+  "citation_style": "pxx",
+  "mode": "fulltext",
+  "ai_tool": "Claude Code + lit-review-9step plugin v0.1.0",
+  "ai_model": "claude-opus-5-5"
+}

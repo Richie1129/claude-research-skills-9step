@@ -1,0 +1,24 @@
+{
+  "name": "lit-review-9step",
+  "version": "0.1.0",
+  "description": "九步驟 AI 文獻分析（Nine-prompt literature analysis）：把一個資料夾裡的論文，依序做成地景、矛盾、引用鏈、缺口、方法、假設、知識地圖、綜合與「所以呢」測試，最後輸出 Markdown / HTML / DOCX / PPTX。",
+  "author": {
+    "name": "Richie Tsai"
+  },
+  "homepage": "https://github.com/Richie1129/claude-research-skills-9step",
+  "repository": "https://github.com/Richie1129/claude-research-skills-9step",
+  "license": "MIT",
+  "keywords": [
+    "literature-review",
+    "research",
+    "academic",
+    "文獻回顧",
+    "learning-sciences",
+    "docx",
+    "pptx"
+  ],
+  "skills": [
+    "./lit-review-9step",
+    "./lit-review-export"
+  ]
+}
