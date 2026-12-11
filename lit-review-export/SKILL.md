@@ -2,7 +2,7 @@
 name: lit-review-export
 description: "Export a finished (or partly finished) nine-step literature analysis workspace (_litreview folder) as Markdown, HTML, DOCX or PPTX. Use when the user asks to export, convert, re-render or download the nine-step literature report in another format. Triggers on: export literature report, render report, make slides from the analysis, 匯出報告, 輸出成 Word, 輸出成簡報, 轉成 PPTX, 轉成 HTML, 文獻分析報告輸出"
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   last_updated: "2026-12-11"
   status: active
   related_skills:

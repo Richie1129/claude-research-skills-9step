@@ -1,0 +1,13 @@
+{
+  "title": "LLM 生成的回饋對學生有用嗎？文獻分析：九步驟",
+  "subtitle": "以 10 篇 arXiv 論文（2023–2026）示範 lit-review-9step 的四種輸出",
+  "author": "",
+  "date": "2026-12-11",
+  "language": "zh-TW",
+  "research_question": "大型語言模型（LLM）自動生成的回饋，在程式、寫作與物理等課程中，品質如何、學生怎麼看，以及在什麼條件下能改善學習？",
+  "citation_style": "apa",
+  "mode": "fulltext",
+  "source_note": "P04、P05、P07、P08、P10 為 CC BY／CC BY-NC-SA 授權，分析使用 arXiv HTML 全文的逐字摘錄；P01、P02、P03、P06、P09 的授權不允許轉載，分析使用的是依全文整理的閱讀筆記（摘要逐字、其餘為改寫，數字照錄）。",
+  "ai_tool": "Claude Code + lit-review-9step plugin v0.3.0",
+  "ai_model": "claude-opus-5-5"
+}

@@ -2,7 +2,7 @@
 name: lit-review-9step
 description: "Nine-prompt AI literature analysis for a folder of papers: intake map, contradiction finder, citation chain, gap scanner, methodology audit, assumption killer, knowledge map, master synthesis, and the 'so what' test, then export the report as Markdown, HTML, DOCX or PPTX. Use when the user has a set of papers (PDF/DOCX/TXT) and wants a field map, literature review draft, research gaps, or wants to run the nine steps. Triggers on: nine steps, 9 prompts, literature analysis, map the field, research gaps, assumption killer, so what test, 九步驟, 九個提示, 文獻分析, 文獻探討, 文獻地景, 研究缺口, 假設殺手, 知識地圖, 主文獻綜合, 所以呢測試, 把論文變成研究報告"
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   last_updated: "2026-12-11"
   status: active
   source: "數位時代〈Claude變身「史丹佛博士生」助理：研究生如何用9個提示，把40多篇論文變成研究報告？〉（李先泰，2026-03-12），提示原作者 Jainam Parmar"
@@ -52,7 +52,7 @@ metadata:
 
 1. 執行 `python3 "SKILL_DIR/scripts/prepare_corpus.py" <資料夾>`（或 `--files ... --out <WS>`）。
 2. 讀 `WS/inventory.md`。若有「可能是掃描檔」或「抽取失敗」的警告，告訴使用者是哪幾篇，問要先 OCR 還是先排除；其他論文可以繼續。
-3. 若 `WS/report.meta.json` 不存在，從 `SKILL_DIR/templates/report.meta.json` 複製一份，填入：語言（跟使用者一致）、標題（依語料主題擬一個）、日期。使用者提到研究問題時填進 `research_question`，步驟 4、6 會優先對準它。書目模式要把 `mode` 設為 `metadata`。`author` 只在使用者告訴你名字時填，否則留空。`citation_style` 預設 `pxx`（只用 [P03, p.5]）；使用者要 APA 時改成 `apa`，步驟 8 會同時寫 (Author, Year)。`ai_model` 填你目前實際使用的模型名稱（例如 claude-opus-…），報告的「AI 使用揭露」附錄會用到。
+3. 若 `WS/report.meta.json` 不存在，從 `SKILL_DIR/templates/report.meta.json` 複製一份，填入：語言（跟使用者一致）、標題（依語料主題擬一個）、日期。使用者提到研究問題時填進 `research_question`，步驟 4、6 會優先對準它。書目模式要把 `mode` 設為 `metadata`。`author` 只在使用者告訴你名字時填，否則留空。`citation_style` 預設 `pxx`（只用 [P03, p.5]）；使用者要 APA 時改成 `apa`，步驟 8 會同時寫 (Author, Year)。有些檔案不是全文（例如只有閱讀筆記或摘錄）時，把這件事用一句話寫進 `source_note`，報告封面與 AI 使用揭露都會顯示。`ai_model` 填你目前實際使用的模型名稱（例如 claude-opus-…），報告的「AI 使用揭露」附錄會用到。
 4. 若工作區已存在，先跑 `python3 "SKILL_DIR/scripts/status.py" <WS>`，從尚未完成的地方接著做，不要重做已完成的步驟（除非使用者要求）。
 
 ### 階段 1：論文卡片（每篇一張）
@@ -61,7 +61,7 @@ metadata:
 
 - 卡片格式：`SKILL_DIR/templates/paper-card.md`，寫到 `WS/cards/Pxx.md`。
 - 讀全文的方式：先讀 `texts/Pxx.txt` 的前段（摘要、引言）、方法、結果與結論、限制段落；長文用 offset/limit 分段讀。
-- 篇數多時（> 8 篇）平行處理：用 Agent 工具，每個子代理負責 4–6 篇。有 `lit-review-9step:paper-card-agent` 這個子代理類型就用它；沒有就用一般子代理，並把 `agents/paper-card-agent.md`（在 plugin 根目錄）的內容當作指示放進 prompt。子代理只寫 `cards/`，不要做九步驟本身。
+- 篇數多時（> 8 篇）建議平行處理（使用者或環境不允許子代理時，就自己依序寫）：用 Agent 工具，每個子代理負責 4–6 篇。有 `lit-review-9step:paper-card-agent` 這個子代理類型就用它；沒有就用一般子代理，並把 `agents/paper-card-agent.md`（在 plugin 根目錄）的內容當作指示放進 prompt。子代理只寫 `cards/`，不要做九步驟本身。
 - 同時整理 `WS/references.md`：依代號列出參考文獻（APA 7，資訊不全就照原文能看到的寫，不要補猜）。
 - 完成後跑 `status.py` 確認每篇都有卡片。
 

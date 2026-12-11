@@ -102,6 +102,7 @@ def load_workspace(ws: Path, strict: bool) -> dict:
         "question": meta.get("research_question", ""),
         "lang": lang,
         "mode": meta.get("mode", "fulltext"),
+        "source_note": clean_source_note(meta.get("source_note", "")),
         "papers": papers,
         "appendices": appendices,
         "steps": steps,
@@ -126,6 +127,11 @@ def strip_h1(md: str) -> str:
     return re.sub(r"\A\s*#\s+[^\n]*\n+", "", md.strip())
 
 
+def clean_source_note(note: str) -> str:
+    """Drop a leading 「來源說明：」 label; the renderer adds its own."""
+    return re.sub(r"\A\s*來源說明\s*[：:]\s*", "", note or "").strip()
+
+
 def disclosure_md(meta: dict, papers: list, steps: list, today: str) -> str:
     done = [str(s["n"]) for s in steps if s["done"]]
     tool = meta.get("ai_tool") or "Claude Code + lit-review-9step plugin"
@@ -136,6 +142,7 @@ def disclosure_md(meta: dict, papers: list, steps: list, today: str) -> str:
         f"- **模型**：{model}",
         f"- **日期**：{meta.get('date') or today}",
         f"- **分析範圍**：{len(papers)} 篇使用者提供的文獻；{mode}",
+        *([f"- **來源說明**：{clean_source_note(meta['source_note'])}"] if meta.get("source_note") else []),
         f"- **AI 參與的步驟**：步驟 {'、'.join(done) if done else '（無）'}，包含論文卡片擷取與各步驟初稿",
         "- **提示詞**：lit-review-9step 的 `references/01`–`09`，改寫自數位時代〈Claude變身「史丹佛博士生」助理〉一文介紹的九個提示（原作者 Jainam Parmar）",
         "- **人工責任**：AI 產出的是初稿。作者需依「人工檢核清單」核對，並對最終內容負責。",
@@ -149,15 +156,18 @@ def step_title(s: dict) -> str:
 
 
 def mode_note(doc: dict) -> str:
+    notes = []
     if doc["mode"] == "metadata":
-        return ("注意：本報告在「書目模式」下產生，只根據摘要與書目資料，沒有讀過全文。"
-                "結論僅供探索，引用前請回原文確認。")
-    return ""
+        notes.append("注意：本報告在「書目模式」下產生，只根據摘要與書目資料，沒有讀過全文。"
+                     "結論僅供探索，引用前請回原文確認。")
+    if doc.get("source_note"):
+        notes.append("來源說明：" + doc["source_note"])
+    return " ".join(notes)
 
 
 def corpus_line(doc: dict) -> str:
     n = len(doc["papers"])
-    return f"分析文獻：{n} 篇。文中 [P03, p.5] 表示第 P03 篇第 5 頁；代號對照見附錄。" if n else ""
+    return f"分析文獻：{n} 篇。文中 [P03, p.5] 表示 P03 第 5 頁，[P03, §Results] 表示 P03 的 Results 一節；代號對照見附錄。" if n else ""
 
 
 # ───────────────────────── Markdown ─────────────────────────
@@ -354,7 +364,7 @@ def render_docx(doc: dict, path: Path) -> None:
     from docx.enum.text import WD_ALIGN_PARAGRAPH  # type: ignore
     from docx.oxml import OxmlElement  # type: ignore
     from docx.oxml.ns import qn  # type: ignore
-    from docx.shared import Pt, RGBColor  # type: ignore
+    from docx.shared import Emu, Pt, RGBColor  # type: ignore
 
     d = docx.Document()
     C = {k: RGBColor(*rgb(THEME, k)) for k in THEME["colors"]}
@@ -457,6 +467,9 @@ def render_docx(doc: dict, path: Path) -> None:
             if re.fullmatch(r"\[P\d{2}[^\]]*\]", t.strip()):
                 r.font.color.rgb = C["accent_text"]
 
+    sec0 = d.sections[0]
+    usable_width = int(sec0.page_width - sec0.left_margin - sec0.right_margin)
+
     def add_blocks(blocks):
         for b in blocks:
             if b.kind == "heading":
@@ -480,9 +493,14 @@ def render_docx(doc: dict, path: Path) -> None:
                 rows = b.rows
                 t = d.add_table(rows=len(rows), cols=len(rows[0]))
                 table_borders(t)
+                widths = column_widths(rows, usable_width)
+                t.autofit = False
+                for ci, w in enumerate(widths):
+                    t.columns[ci].width = Emu(w)
                 for ri, row in enumerate(rows):
                     for ci, cell in enumerate(row):
                         c = t.cell(ri, ci)
+                        c.width = Emu(widths[ci])
                         c.text = ""
                         if ri == 0:
                             shade(c, THEME["colors"]["surface"])
@@ -558,6 +576,31 @@ def render_docx(doc: dict, path: Path) -> None:
 
 
 # ───────────────────────── PPTX ─────────────────────────
+
+def column_widths(rows: list[list[str]], total: int) -> list[int]:
+    """依每欄內容長度分配欄寬：短欄（代號、分數）窄、長欄（主張、限制）寬。"""
+    ncols = len(rows[0])
+    need = []
+    for ci in range(ncols):
+        lengths = [text_units(plain(r[ci])) for r in rows if ci < len(r)]
+        longest = max(lengths) if lengths else 1
+        avg = sum(lengths) / max(len(lengths), 1)
+        # 標題列至少要放得下；長文字欄以平均長度為主，避免一格長文把整欄撐爆
+        head = text_units(plain(rows[0][ci])) if ci < len(rows[0]) else 1
+        need.append(max(head, min(longest, 8), min(avg * 1.3, 60)))
+    raw = [max(n, 4) for n in need]
+    s = sum(raw)
+    widths = [int(total * r / s) for r in raw]
+    # 每欄至少 0.45 吋，多的從最寬欄扣
+    floor = 411480
+    for i, w in enumerate(widths):
+        if w < floor:
+            widths[widths.index(max(widths))] -= floor - w
+            widths[i] = floor
+    # 整數捨去的餘數補給最寬欄，總寬剛好等於 total
+    widths[widths.index(max(widths))] += total - sum(widths)
+    return widths
+
 
 def text_units(s: str) -> int:
     return sum(2 if ord(ch) > 0x2E80 else 1 for ch in s)
@@ -782,8 +825,8 @@ def render_pptx(doc: dict, path: Path) -> None:
                     nrows, ncols = len(chunk) + 1, len(head)
                     height = Inches(min(5.4, 0.55 * nrows))
                     gt = sl.shapes.add_table(nrows, ncols, Inches(0.6), Inches(1.4), Inches(12.1), height).table
-                    for c in range(ncols):
-                        gt.columns[c].width = Emu(int(Inches(12.1) / ncols))
+                    for c, w in enumerate(column_widths([head] + chunk, int(Inches(12.1)))):
+                        gt.columns[c].width = Emu(w)
                     limit = max(30, int(260 / ncols))
                     for r_i, row in enumerate([head] + chunk):
                         for c_i, cell in enumerate(row):

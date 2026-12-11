@@ -1,6 +1,6 @@
 # 九步驟 AI 文獻分析 — Claude Code Plugin
 
-[![Version](https://img.shields.io/badge/version-v0.2.0-D97757)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v0.3.0-D97757)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 [English](README.md) | 繁體中文
@@ -164,12 +164,69 @@ ln -s ~/claude-research-skills-9step/lit-review-export .claude/skills/lit-review
 
 想改內容時，直接編輯 `_litreview/steps/` 的 Markdown，再跑 `/lr9-export`，不需要重跑分析。
 
-## 範例
+## 四種輸出長什麼樣（10 篇 arXiv 論文範例）
 
-[`examples/feedback-literacy-demo/`](examples/feedback-literacy-demo/) 是一次完整執行的結果：用 [`tests/fixtures/papers/`](tests/fixtures/papers/) 的 5 篇**虛構測試論文**（3 篇 PDF、1 篇 DOCX、1 篇 TXT，內容刻意設計了矛盾與未檢驗的假設），研究問題是「回饋素養是個人特質還是可以培養的能力？」。
+[`examples/llm-feedback-arxiv/`](examples/llm-feedback-arxiv/) 是對 **10 篇真實 arXiv 論文**（2023–2026）跑完九步的結果。研究問題：「LLM 生成的回饋，在程式、寫作與物理課中品質如何、學生怎麼看、在什麼條件下能改善學習？」論文清單、授權、下載指令，以及哪些部分經過人工確認，都寫在[範例的說明](examples/llm-feedback-arxiv/README.md)。
+
+> 這份報告是 plugin 自動產生的分析初稿，用來展示格式。其中 5 篇論文的授權不允許轉載全文，分析用的是閱讀筆記，報告封面也註明了。論文檔不在 repo 裡。
+
+### HTML：一頁讀完，左側目錄跟著走
+
+封面有標題、研究問題、文獻數與來源說明；左側目錄固定不動，01–09 是九個步驟，下面是三個附錄。內文引用如 [P07, §6.1.1] 用陶土色小字標出，方便和正文區分；可以直接從瀏覽器列印成 PDF。
+
+![HTML 報告封面](examples/llm-feedback-arxiv/previews/html-cover.png)
+
+步驟 7 的知識地圖：核心主張加粗，支柱、爭論、前沿以縮排清單呈現，每條都標證據強度與來源論文。
+
+![HTML 報告的步驟 7](examples/llm-feedback-arxiv/previews/html-step7.png)
+
+### DOCX：交給指導教授的版本
+
+封面、目錄（在 Word 按「更新功能變數」產生頁碼）、每個步驟從新的一頁開始，表格用暖灰表頭並依內容調整欄寬，頁尾是報告標題。這份範例約 49 頁。
+
+![DOCX 的封面、步驟 1 與步驟 5 的評分表](examples/llm-feedback-arxiv/previews/docx-pages.png)
+
+### PPTX：meeting 報告用
+
+16:9。依序是封面、議程、每個步驟一張大號編號的章節頁，接著是內容頁（每張最多約 10 行）；長表格每 7 列自動分頁，完整文字放在備忘稿。這份範例共 101 張。
+
+![PPTX 的封面、議程、章節頁與表格頁](examples/llm-feedback-arxiv/previews/pptx-slides.png)
+
+### Markdown：接著編輯用
+
+一個 .md 檔，開頭是前置資料（指定 Noto Serif TC），接著是目錄、九個步驟與三個附錄，可以直接放進 Obsidian、Notion，或用 pandoc 轉成其他格式。下面是開頭與步驟 9 的一段：
+
+```markdown
+---
+lang: zh-TW
+mainfont: Noto Serif TC
+CJKmainfont: Noto Serif TC
+monofont: Consolas
+theme: warm-editorial
+---
+
+# LLM 生成的回饋對學生有用嗎？文獻分析：九步驟
+
+*以 10 篇 arXiv 論文（2023–2026）示範 lit-review-9step 的四種輸出*
+
+…
+
+## 步驟 9｜「所以呢？」測試（The "So What" Test）
+
+### 五分鐘說明
+- **已被證實**：在大學入門課（主要是程式課，另有一門經濟學寫作課）的課堂實驗中，由 AI 寫出、針對學生錯誤的文字提示，能讓學生把「同一份作業」改得更好或更常完成，但這些提示也有一部分是錯的（依步驟 7 支柱 1、支柱 3，皆為強證據）。
+- **還不知道**：學生在之後沒有 AI 幫忙時，是否真的學得比較好，目前兩個最嚴謹的研究都沒有測到這種好處；我們也不知道學生有沒有讀這些提示，以及他們能不能看出提示裡的錯誤（對應步驟 4 缺口 1、缺口 4；步驟 6 假設 3）。
+- **最重要的意涵**：學校若要用 AI 給學生作業回饋，應該把它當成「改這份作業的助手」並保留老師或助教把關，同時另外測量學生之後是否真的學會，而不是只看學生滿不滿意。
+```
+
+完整檔案：[md](examples/llm-feedback-arxiv/_litreview/exports/llm-feedback-report.md)、[html](examples/llm-feedback-arxiv/_litreview/exports/llm-feedback-report.html)、[docx](examples/llm-feedback-arxiv/_litreview/exports/llm-feedback-report.docx)、[pptx](examples/llm-feedback-arxiv/_litreview/exports/llm-feedback-report.pptx)。
+
+## 測試用的虛構範例
+
+[`examples/feedback-literacy-demo/`](examples/feedback-literacy-demo/) 用的是 [`tests/fixtures/papers/`](tests/fixtures/papers/) 的 5 篇**虛構測試論文**（3 篇 PDF、1 篇 DOCX、1 篇 TXT，內容刻意設計了矛盾與未檢驗的假設），用來測試不同檔案格式的抽取，研究問題是「回饋素養是個人特質還是可以培養的能力？」。
 
 - 九步結果：[`_litreview/steps/`](examples/feedback-literacy-demo/_litreview/steps/)
-- 四種輸出：[`_litreview/exports/`](examples/feedback-literacy-demo/_litreview/exports/)（demo-report.md / .html / .docx / .pptx，簡報 67 頁）
+- 四種輸出：[`_litreview/exports/`](examples/feedback-literacy-demo/_litreview/exports/)
 
 > 測試論文的作者與數據都是虛構的，只用來測試流程，請勿引用。
 
@@ -180,7 +237,7 @@ python3 tests/smoke_test.py      # 不需要網路，也不需要 Claude
 claude plugin validate .         # 檢查 plugin 與 marketplace 清單
 ```
 
-煙霧測試會：用測試論文跑 `prepare_corpus.py`（代號、頁碼標記、DOCX／TXT 抽取、重跑保留代號）；用範例工作區輸出四種格式，檢查 HTML 標籤配對、DOCX 與 PPTX 能被 python-docx／python-pptx 開啟並有九個步驟，檢查四種格式都套用了主題（Noto Serif TC 字型、米白底、深色文字、陶土色重點，且沒有公司名稱或標誌）；系統有 LibreOffice 時再把 DOCX、PPTX 轉成 PDF，確認 Office 類軟體能開。
+煙霧測試會：用測試論文跑 `prepare_corpus.py`（代號、頁碼標記、DOCX／TXT 抽取、重跑保留代號）；用範例工作區輸出四種格式，檢查 HTML 標籤配對、DOCX 與 PPTX 能被 python-docx／python-pptx 開啟並有九個步驟，檢查四種格式都套用了主題（Noto Serif TC 字型、米白底、深色文字、陶土色重點，且沒有公司名稱或標誌）；系統有 LibreOffice 時再把 DOCX、PPTX 轉成 PDF，確認 Office 類軟體能開。另外會檢查 arXiv 範例的四種輸出與預覽圖都在、沒有附上論文全文，以及表格欄寬、`source_note` 與 Markdown 標題的處理。
 
 ## 研究依據與限制
 

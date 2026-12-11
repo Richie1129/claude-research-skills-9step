@@ -1,0 +1,118 @@
+{
+  "generated_at": "2026-12-11T08:02:49",
+  "source_folder": "（論文檔不隨 repo 提供，見 ../papers.md）",
+  "output_folder": ".",
+  "count": 10,
+  "papers": [
+    {
+      "id": "P01",
+      "file": "2312.11567.md",
+      "path": "2312.11567.md",
+      "pages": 0,
+      "chars": 15847,
+      "method": "text",
+      "title_guess": "Students' Perceptions and Preferences of Generative Artificial Intelligence Feedback for Programming",
+      "year_guess": "2023",
+      "warnings": []
+    },
+    {
+      "id": "P02",
+      "file": "2403.04449.md",
+      "path": "2403.04449.md",
+      "pages": 0,
+      "chars": 19242,
+      "method": "text",
+      "title_guess": "Feedback-Generation for Programming Exercises With GPT-4",
+      "year_guess": "2024",
+      "warnings": []
+    },
+    {
+      "id": "P03",
+      "file": "2403.09744.md",
+      "path": "2403.09744.md",
+      "pages": 0,
+      "chars": 14860,
+      "method": "text",
+      "title_guess": "Evaluating the Application of Large Language Models to Generate Feedback in Programming Education",
+      "year_guess": "2024",
+      "warnings": []
+    },
+    {
+      "id": "P04",
+      "file": "2503.14630.md",
+      "path": "2503.14630.md",
+      "pages": 0,
+      "chars": 22494,
+      "method": "text",
+      "title_guess": "Assessing Large Language Models for Automated Feedback Generation in Learning Programming Problem Solving",
+      "year_guess": "2025",
+      "warnings": []
+    },
+    {
+      "id": "P05",
+      "file": "2508.14759.md",
+      "path": "2508.14759.md",
+      "pages": 0,
+      "chars": 22435,
+      "method": "text",
+      "title_guess": "Students' Perceptions to a Large Language Model's Generated Feedback and Scores of Argumentation Essays",
+      "year_guess": "2025",
+      "warnings": []
+    },
+    {
+      "id": "P06",
+      "file": "2512.10785.md",
+      "path": "2512.10785.md",
+      "pages": 0,
+      "chars": 10381,
+      "method": "text",
+      "title_guess": "Developing an LLM-Based Feedback System Grounded in Evidence-Centered Design to Support Physics Problem Solving",
+      "year_guess": "2025",
+      "warnings": []
+    },
+    {
+      "id": "P07",
+      "file": "2602.16820.md",
+      "path": "2602.16820.md",
+      "pages": 0,
+      "chars": 71981,
+      "method": "text",
+      "title_guess": "AI-Mediated Feedback Improves Student Revisions: A Randomized Trial with FeedbackWriter in a Large Undergraduate Course",
+      "year_guess": "2026",
+      "warnings": []
+    },
+    {
+      "id": "P08",
+      "file": "2606.08807.md",
+      "path": "2606.08807.md",
+      "pages": 0,
+      "chars": 26940,
+      "method": "text",
+      "title_guess": "A Classroom Study of LLM-Generated Feedback Intervention in Introductory Programming",
+      "year_guess": "2026",
+      "warnings": []
+    },
+    {
+      "id": "P09",
+      "file": "2608.21850.md",
+      "path": "2608.21850.md",
+      "pages": 0,
+      "chars": 9079,
+      "method": "text",
+      "title_guess": "Consistently Good vs. Occasionally Great: A Rubric for Open-Ended Feedback Quality from Humans and Machines",
+      "year_guess": "2026",
+      "warnings": []
+    },
+    {
+      "id": "P10",
+      "file": "2610.25244.md",
+      "path": "2610.25244.md",
+      "pages": 0,
+      "chars": 49970,
+      "method": "text",
+      "title_guess": "It's Complicated: Factors Influencing the Effectiveness of LLM-Generated Feedback in a Live Programming Course",
+      "year_guess": "2026",
+      "warnings": []
+    }
+  ]
+}

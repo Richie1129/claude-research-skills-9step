@@ -109,6 +109,12 @@ def guess_title(text: str) -> str:
     for i, s in enumerate(lines):
         if not s or s.startswith("[[p."):
             continue
+        # Markdown 標題：取 # 後面的文字，並且不和下一行接起來
+        md_heading = re.match(r"^#{1,6}\s+(.*)$", s)
+        if md_heading:
+            if len(md_heading.group(1).strip()) >= 12:
+                return md_heading.group(1).strip()[:200]
+            continue
         if len(s) < 12 or re.fullmatch(r"[\d\W]+", s):
             continue
         if re.search(r"(?i)^(arxiv|doi|http|journal|vol\.|volume|copyright|received|preprint)", s):

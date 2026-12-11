@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Richie Tsai 的研究用 Claude Code plugins",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "plugins": [
     {
       "name": "lit-review-9step",
       "source": "./",
       "description": "九步驟 AI 文獻分析，最後輸出 Markdown / HTML / DOCX / PPTX。",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "category": "research",
       "skills": [
         "./lit-review-9step",

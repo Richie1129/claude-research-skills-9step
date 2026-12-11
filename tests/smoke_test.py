@@ -11,6 +11,8 @@
    - PPTX：python-pptx 可開啟、每一步都有章節頁
    - 若系統有 LibreOffice，再把 DOCX 與 PPTX 轉成 PDF，確認真的能被 Office 類軟體開啟
 3. 檢查兩份 steps.py 一致、plugin.json 與 marketplace.json 的版本一致。
+4. 檢查 arXiv 範例（examples/llm-feedback-arxiv）的四種輸出、預覽圖都在，且沒有附上論文文字檔；
+   檢查表格欄寬依內容分配、source_note 會出現在封面與 AI 使用揭露、Markdown 標題不帶「#」。
 
 用法：python3 tests/smoke_test.py
 """
@@ -204,12 +206,54 @@ def test_manifests() -> None:
     check(len(refs) == 9, "九個步驟參考檔都在")
 
 
+def test_examples(tmp: Path) -> None:
+    print("4. arXiv 範例與 v0.3.0 修正")
+    ex = ROOT / "examples" / "llm-feedback-arxiv"
+    exports = ex / "_litreview" / "exports"
+    check(all((exports / f"llm-feedback-report.{e}").exists() for e in ("md", "html", "docx", "pptx")),
+          "arXiv 範例的四種輸出都在")
+    check(all((ex / "previews" / f).exists() for f in ("html-cover.png", "html-step7.png", "docx-pages.png", "pptx-slides.png")),
+          "README 用到的預覽圖都在")
+    check(not (ex / "_litreview" / "texts").exists() and not list(ex.rglob("*.pdf")), "沒有附上論文全文或 PDF")
+    cards = sorted((ex / "_litreview" / "cards").glob("P*.md"))
+    check(len(cards) == 10, f"10 張論文卡片（{len(cards)}）")
+
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("render_report", RENDER)
+    rr = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, str(RENDER.parent))
+    spec.loader.exec_module(rr)
+    w = rr.column_widths([["代號", "主要發現"], ["P01", "較長的一段說明文字" * 6]], 10_000_000)
+    check(sum(w) == 10_000_000 and w[1] > 3 * w[0], f"表格欄寬依內容分配（{w}）")
+    check(rr.clean_source_note("來源說明：只有摘錄") == "只有摘錄", "source_note 去掉重複的「來源說明：」")
+
+    ws = tmp / "_litreview"
+    shutil.copytree(DEMO_WS, ws, ignore=shutil.ignore_patterns("exports", "texts"))
+    meta = json.loads((ws / "report.meta.json").read_text(encoding="utf-8"))
+    meta["source_note"] = "P02 只有閱讀筆記。"
+    (ws / "report.meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+    r = run(str(RENDER), str(ws), "--format", "md,html", "--name", "t")
+    md = (ws / "exports" / "t.md").read_text(encoding="utf-8") if r.returncode == 0 else ""
+    page = (ws / "exports" / "t.html").read_text(encoding="utf-8") if r.returncode == 0 else ""
+    check("- **來源說明**：P02 只有閱讀筆記。" in md and md.count("P02 只有閱讀筆記。") == 2,
+          "source_note 出現在封面與 AI 使用揭露")
+    check("P02 只有閱讀筆記。" in page, "HTML 也顯示 source_note")
+
+    src = tmp / "mdpapers"
+    src.mkdir()
+    (src / "2401.00001.md").write_text("# A Study of Feedback in Large Courses\n\nAbstract text.\n", encoding="utf-8")
+    r = run(str(PREP), str(src))
+    inv = json.loads((src / "_litreview" / "inventory.json").read_text(encoding="utf-8")) if r.returncode == 0 else {"papers": [{}]}
+    check(inv["papers"][0].get("title_guess") == "A Study of Feedback in Large Courses", "Markdown 檔的標題不帶「#」")
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
         test_prepare(tmp / "a")
         test_render(tmp / "b")
-    test_manifests()
+        test_manifests()
+        test_examples(tmp / "c")
     print()
     if failures:
         print(f"失敗 {len(failures)} 項")
